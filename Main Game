@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Toy Soldier RTS</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #1a1a1a; font-family: sans-serif; user-select: none; }
+        #ui {
+            position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.7);
+            color: white; padding: 15px; border-radius: 8px; border: 2px solid #5a8f3b;
+            pointer-events: none;
+        }
+        h2, p { margin: 5px 0; }
+        #selection-box {
+            position: absolute; border: 1px solid rgba(0, 255, 0, 0.8);
+            background-color: rgba(0, 255, 0, 0.1); display: none; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <h2>Toy Soldier RTS</h2>
+        <p><strong>Left-Click & Drag:</strong> Select your Green troops</p>
+        <p><strong>Right-Click:</strong> Move troops to location</p>
+        <p style="color:#aaa; font-size:12px; margin-top:10px;">Troops auto-fire when in range. 3 HP per soldier.</p>
+    </div>
+    
+    <div id="selection-box"></div>
+
+    <script>
+        // 1. Scene Setup
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x222222);
+
+        // Isometric Camera View
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 60, 60);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(20, 50, 20);
+        dirLight.castShadow = true;
+        dirLight.shadow.camera.top = 50; dirLight.shadow.camera.bottom = -50;
+        dirLight.shadow.camera.left = -50; dirLight.shadow.camera.right = 50;
+        scene.add(dirLight);
+
+        // 2. Environment Setup (Hardwood Floor & Bases)
+        const floorGeo = new THREE.PlaneGeometry(140, 100);
+        const floorMat = new THREE.MeshStandardMaterial({ color: 0x5c4033 }); // Brown floor
+        const floor = new THREE.Mesh(floorGeo, floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // Player Base (Green Mat)
+        const playerBaseGeo = new THREE.PlaneGeometry(30, 40);
+        const playerBaseMat = new THREE.MeshStandardMaterial({ color: 0x3a5f2b });
+        const playerBase = new THREE.Mesh(playerBaseGeo, playerBaseMat);
+        playerBase.rotation.x = -Math.PI / 2;
+        playerBase.position.set(-45, 0.1, 0);
+        scene.add(playerBase);
+
+        // Enemy Base (Tan Mat)
+        const enemyBaseGeo = new THREE.PlaneGeometry(30, 40);
